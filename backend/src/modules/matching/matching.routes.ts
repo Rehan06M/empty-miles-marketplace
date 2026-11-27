@@ -149,7 +149,7 @@ async function fetchRoadRoute(
 
     try {
         response = await fetch(
-            "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson",
+            "https://api.heigit.org/openrouteservice/v2/directions/driving-hgv/geojson",
             {
                 method: "POST",
                 headers: {
