@@ -48,6 +48,11 @@ const volumeSchema = z.number()
 const fields = z.object({
   pickupName: z.string().trim().min(2).max(150),
   deliveryName: z.string().trim().min(2).max(150),
+  pickupLat: z.number().finite().min(-90).max(90).nullable(),
+  pickupLng: z.number().finite().min(-180).max(180).nullable(),
+
+  deliveryLat: z.number().finite().min(-90).max(90).nullable(),
+  deliveryLng: z.number().finite().min(-180).max(180).nullable(),
 
   cargoDescription: z.string().trim().min(3).max(500),
   cargoType: z.string().trim().min(2).max(60),
@@ -72,6 +77,11 @@ const fields = z.object({
 });
 
 const createSchema = fields.extend({
+  pickupLat: fields.shape.pickupLat.optional(),
+  pickupLng: fields.shape.pickupLng.optional(),
+
+  deliveryLat: fields.shape.deliveryLat.optional(),
+  deliveryLng: fields.shape.deliveryLng.optional(),
   volumeM3: fields.shape.volumeM3.optional(),
   requiredEquipment: fields.shape.requiredEquipment.optional(),
   deliveryWindowStart:
@@ -92,6 +102,30 @@ const updateSchema = fields
 type LoadValues = z.infer<typeof fields>;
 
 function validateLoad(data: LoadValues): string | null {
+
+  const pickupPairValid =
+    (data.pickupLat === null) ===
+    (data.pickupLng === null);
+
+  const deliveryPairValid =
+    (data.deliveryLat === null) ===
+    (data.deliveryLng === null);
+
+  if (!pickupPairValid || !deliveryPairValid) {
+    return "Latitude and longitude must be provided together";
+  }
+
+  if (
+    data.pickupLat !== null &&
+    data.pickupLng !== null &&
+    data.deliveryLat !== null &&
+    data.deliveryLng !== null &&
+    Math.abs(data.pickupLat - data.deliveryLat) < 0.00001 &&
+    Math.abs(data.pickupLng - data.deliveryLng) < 0.00001
+  ) {
+    return "Pickup and delivery coordinates must differ";
+  }
+
   if (
     data.pickupName.toLowerCase() ===
     data.deliveryName.toLowerCase()
@@ -155,6 +189,10 @@ function toCreateData(
     shipperId,
     pickupName: input.pickupName,
     deliveryName: input.deliveryName,
+    pickupLat: input.pickupLat,
+    pickupLng: input.pickupLng,
+    deliveryLat: input.deliveryLat,
+    deliveryLng: input.deliveryLng,
     cargoDescription: input.cargoDescription,
     cargoType: input.cargoType,
     weightKg: input.weightKg,
@@ -188,6 +226,10 @@ router.post("/", async (req, res, next) => {
 
     const input: LoadValues = {
       ...parsed.data,
+      pickupLat: parsed.data.pickupLat ?? null,
+      pickupLng: parsed.data.pickupLng ?? null,
+      deliveryLat: parsed.data.deliveryLat ?? null,
+      deliveryLng: parsed.data.deliveryLng ?? null,
       volumeM3: parsed.data.volumeM3 ?? null,
       requiredEquipment:
         parsed.data.requiredEquipment ?? null,
@@ -364,6 +406,27 @@ router.patch("/:id", async (req, res, next) => {
           patch.pickupName ?? existing.pickupName,
         deliveryName:
           patch.deliveryName ?? existing.deliveryName,
+
+        pickupLat:
+          patch.pickupLat !== undefined
+            ? patch.pickupLat
+            : existing.pickupLat?.toNumber() ?? null,
+
+        pickupLng:
+          patch.pickupLng !== undefined
+            ? patch.pickupLng
+            : existing.pickupLng?.toNumber() ?? null,
+
+        deliveryLat:
+          patch.deliveryLat !== undefined
+            ? patch.deliveryLat
+            : existing.deliveryLat?.toNumber() ?? null,
+
+        deliveryLng:
+          patch.deliveryLng !== undefined
+            ? patch.deliveryLng
+            : existing.deliveryLng?.toNumber() ?? null,
+
         cargoDescription:
           patch.cargoDescription ??
           existing.cargoDescription,

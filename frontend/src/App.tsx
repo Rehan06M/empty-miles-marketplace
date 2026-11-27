@@ -28,6 +28,13 @@ import { ShipperMatchesPage } from "./pages/shipper/ShipperMatchesPage";
 import { BookingManagementPage } from "./pages/bookings/BookingManagementPage";
 import { NotificationCenterPage } from "./pages/notifications/NotificationCenterPage";
 import { OperationsAnalyticsPage } from "./pages/analytics/OperationsAnalyticsPage";
+import {
+  LiveWorkspaceDashboard,
+} from "./pages/dashboard/LiveWorkspaceDashboard";
+
+import {
+  LocationPrecisionPage,
+} from "./pages/locations/LocationPrecisionPage";
 
 function ShipperOnly({
   children,
@@ -82,7 +89,15 @@ function App() {
             path="/app/shipper"
             element={
               <ShipperOnly>
-                <ShipperDashboard />
+                <LiveWorkspaceDashboard role="shipper" />
+              </ShipperOnly>
+            }
+          />
+          <Route
+            path="/app/shipper/locations"
+            element={
+              <ShipperOnly>
+                <LocationPrecisionPage role="shipper" />
               </ShipperOnly>
             }
           />
@@ -147,7 +162,15 @@ function App() {
             path="/app/carrier"
             element={
               <CarrierOnly>
-                <CarrierDashboard />
+                <LiveWorkspaceDashboard role="carrier" />
+              </CarrierOnly>
+            }
+          />
+          <Route
+            path="/app/carrier/locations"
+            element={
+              <CarrierOnly>
+                <LocationPrecisionPage role="carrier" />
               </CarrierOnly>
             }
           />

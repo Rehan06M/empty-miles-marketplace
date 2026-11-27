@@ -11,6 +11,7 @@ import bookingRoutes from "./modules/bookings/booking.routes.js";
 import notificationRoutes from "./modules/notifications/notification.routes.js";
 import operationalAnalyticsRoutes from "./modules/analytics/operationalAnalytics.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
+import locationRoutes from "./modules/locations/location.routes.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
 
@@ -70,6 +71,7 @@ app.use(
 );
 // Admin-only marketplace oversight and moderation
 app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/locations", locationRoutes);
 
 // Unknown API routes
 app.use((_req, res) => {

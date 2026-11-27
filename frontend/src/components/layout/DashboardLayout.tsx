@@ -285,7 +285,7 @@ export function DashboardLayout({
           <p className="text-xs leading-5 text-white/55">
             {isDemo
               ? "Public demo preview. No authentication is required and all data is illustrative."
-              : "Authenticated account. Dashboard statistics, shipments and bookings remain illustrative until their APIs are connected."}
+              : "Manage your shipments, journeys, bookings and account from this workspace."}
           </p>
         </div>
 
@@ -378,9 +378,11 @@ export function DashboardLayout({
             </div>
           </div>
 
-          <span className="rounded-full border border-line px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
-            {isDemo ? "Demo Preview" : "Authenticated"}
-          </span>
+          {isDemo && (
+            <span className="rounded-full border border-line px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
+              Demo Preview
+            </span>
+          )}
         </header>
 
         <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
