@@ -79,11 +79,11 @@ router.get(
       }
 
       const url = new URL(
-        "https://api.heigit.org/pelias/v1/autocomplete"
+        "https://api.heigit.org/pelias/v1/search"
       );
 
       url.searchParams.set("text", parsed.data.q);
-      url.searchParams.set("size", "8");
+      url.searchParams.set("size", "15");
       url.searchParams.set("boundary.country", "IND");
 
       const controller = new AbortController();

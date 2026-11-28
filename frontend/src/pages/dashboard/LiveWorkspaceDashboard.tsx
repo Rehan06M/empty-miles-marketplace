@@ -99,85 +99,85 @@ export function LiveWorkspaceDashboard({
     ? []
     : isShipper
       ? [
-          {
-            label: "My Loads",
-            value: String(
-              data.inventory.loads?.total ?? 0
-            ),
-            description: "Shipments registered by your account",
-            icon: Package,
-          },
-          {
-            label: "Active Loads",
-            value: String(
-              data.inventory.loads?.active ?? 0
-            ),
-            description: "Currently active load listings",
-            icon: Package,
-          },
-          {
-            label: "Active Reservations",
-            value: String(
-              data.bookings.activeReservations
-            ),
-            description:
-              "Pending, confirmed and in-transit bookings",
-            icon: CalendarCheck,
-          },
-          {
-            label: "Completed Quote Value",
-            value:
-              data.financials.completedQuotedCount > 0
-                ? rupees.format(
-                    data.financials.completedQuotedValueInr
-                  )
-                : "—",
-            description:
-              "Modeled freight quotes, not payments",
-            icon: IndianRupee,
-          },
-        ]
+        {
+          label: "My Loads",
+          value: String(
+            data.inventory.loads?.total ?? 0
+          ),
+          description: "Shipments registered by your account",
+          icon: Package,
+        },
+        {
+          label: "Active Loads",
+          value: String(
+            data.inventory.loads?.active ?? 0
+          ),
+          description: "Currently active load listings",
+          icon: Package,
+        },
+        {
+          label: "Active Reservations",
+          value: String(
+            data.bookings.activeReservations
+          ),
+          description:
+            "Pending, confirmed and in-transit bookings",
+          icon: CalendarCheck,
+        },
+        {
+          label: "Completed Quote Value",
+          value:
+            data.financials.completedQuotedCount > 0
+              ? rupees.format(
+                data.financials.completedQuotedValueInr
+              )
+              : "—",
+          description:
+            "Modeled freight quotes, not payments",
+          icon: IndianRupee,
+        },
+      ]
       : [
-          {
-            label: "My Trucks",
-            value: String(
-              data.inventory.trucks?.total ?? 0
-            ),
-            description: "Trucks registered to your account",
-            icon: Truck,
-          },
-          {
-            label: "Active Journeys",
-            value: String(
-              data.inventory.journeys?.active ?? 0
-            ),
-            description: "Active empty-leg listings",
-            icon: Truck,
-          },
-          {
-            label: "Pending Requests",
-            value: String(
-              data.bookings.PENDING_APPROVAL
-            ),
-            description:
-              "Unexpired booking requests awaiting approval",
-            icon: CalendarCheck,
-          },
-          {
-            label: "Modeled Earnings",
-            value:
-              data.financials
-                .completedCarrierEarningsCount > 0
-                ? rupees.format(
-                    data.financials
-                      .completedCarrierEarningsInr
-                  )
-                : "—",
-            description:
-              "Estimated carrier amount, not paid revenue",
-            icon: IndianRupee,
-          },
-        ];
+        {
+          label: "My Trucks",
+          value: String(
+            data.inventory.trucks?.total ?? 0
+          ),
+          description: "Trucks registered to your account",
+          icon: Truck,
+        },
+        {
+          label: "Active Journeys",
+          value: String(
+            data.inventory.journeys?.active ?? 0
+          ),
+          description: "Active empty-leg listings",
+          icon: Truck,
+        },
+        {
+          label: "Pending Requests",
+          value: String(
+            data.bookings.PENDING_APPROVAL
+          ),
+          description:
+            "Unexpired booking requests awaiting approval",
+          icon: CalendarCheck,
+        },
+        {
+          label: "Modeled Earnings",
+          value:
+            data.financials
+              .completedCarrierEarningsCount > 0
+              ? rupees.format(
+                data.financials
+                  .completedCarrierEarningsInr
+              )
+              : "—",
+          description:
+            "Estimated carrier amount, not paid revenue",
+          icon: IndianRupee,
+        },
+      ];
 
   return (
     <DashboardLayout
@@ -192,22 +192,22 @@ export function LiveWorkspaceDashboard({
           ? "Manage your real shipments and booking activity."
           : "Manage your trucks, journeys and incoming bookings."
       }
+      compactHeader
+      headerAction={
+        <Button
+          type="button"
+          variant="outline"
+          disabled={loading}
+          onClick={() =>
+            setRefresh((value) => value + 1)
+          }
+        >
+          <RefreshCw size={16} />
+          {loading ? "Refreshing..." : "Refresh"}
+        </Button>
+      }
     >
       <div className="space-y-6">
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading}
-            onClick={() =>
-              setRefresh((value) => value + 1)
-            }
-          >
-            <RefreshCw size={16} />
-            Refresh
-          </Button>
-        </div>
-
         {loading && (
           <p
             role="status"

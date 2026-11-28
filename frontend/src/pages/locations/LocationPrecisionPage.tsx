@@ -262,30 +262,35 @@ function PlaceSelector({
             {value.lng.toFixed(6)}
           </p>
 
-          <button
-            type="button"
-            className="mt-2 text-xs font-semibold text-brand"
-            onClick={() =>
-              setMapOpen((open) => !open)
-            }
-          >
-            {mapOpen
-              ? "Hide map"
-              : "Inspect / adjust on map"}
-          </button>
         </div>
       )}
 
-      {mapOpen && value && (
+      <button
+        type="button"
+        className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-brand"
+        onClick={() =>
+          setMapOpen((open) => !open)
+        }
+      >
+        <MapPinned size={16} />
+        {mapOpen
+          ? "Hide map"
+          : value
+            ? "Inspect / adjust on map"
+            : "Choose location manually on map"}
+      </button>
+
+      {mapOpen && (
         <div className="mt-3">
-          <div className="h-72 overflow-hidden rounded-lg border border-line">
+          <div className="h-80 overflow-hidden rounded-lg border border-line">
             <MapContainer
-              center={[
-                value.lat,
-                value.lng,
-              ]}
-              zoom={13}
-              scrollWheelZoom={false}
+              center={
+                value
+                  ? [value.lat, value.lng]
+                  : [22.5, 79.0]
+              }
+              zoom={value ? 13 : 5}
+              scrollWheelZoom
               className="h-full w-full"
             >
               <TileLayer
@@ -293,35 +298,44 @@ function PlaceSelector({
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
 
-              <MapPosition place={value} />
+              {value && (
+                <MapPosition place={value} />
+              )}
 
               <MapClickSelector
                 onPick={(lat, lng) => {
+                  const label = value
+                    ? value.label
+                    : `${title} — map-selected point`;
+
                   onChange({
-                    label:
-                      `${value.label} (map-selected point)`,
+                    label,
                     lat,
                     lng,
                   });
                 }}
               />
 
-              <Marker
-                position={[
-                  value.lat,
-                  value.lng,
-                ]}
-              />
+              {value && (
+                <Marker
+                  position={[
+                    value.lat,
+                    value.lng,
+                  ]}
+                />
+              )}
             </MapContainer>
           </div>
 
           <p className="mt-2 text-xs leading-5 text-muted">
-            Click the map to refine the selected
-            location. Confirm that the point is
-            suitable for truck access.
+            Zoom into any Indian state, district, city
+            or industrial area, then click the desired
+            location. The selected latitude and longitude
+            will be saved when you confirm the listing.
           </p>
         </div>
       )}
+
     </section>
   );
 }
@@ -420,20 +434,20 @@ export function LocationPrecisionPage({
     setFrom(
       listing
         ? existingPlace(
-            listing.fromName,
-            listing.fromLat,
-            listing.fromLng
-          )
+          listing.fromName,
+          listing.fromLat,
+          listing.fromLng
+        )
         : null
     );
 
     setTo(
       listing
         ? existingPlace(
-            listing.toName,
-            listing.toLat,
-            listing.toLng
-          )
+          listing.toName,
+          listing.toLat,
+          listing.toLng
+        )
         : null
     );
   }

@@ -194,9 +194,9 @@ function BookingActivityChart({
             item.requests === 0
               ? 0
               : Math.max(
-                  6,
-                  (item.requests / maximum) * 100
-                );
+                6,
+                (item.requests / maximum) * 100
+              );
 
           const label = new Date(
             `${item.month}-01T00:00:00Z`
@@ -282,8 +282,8 @@ function EstimateSummary({
             <p className="mt-2 text-3xl font-semibold text-ink">
               {finance.completedQuotedCount > 0
                 ? money(
-                    finance.completedQuotedValueInr
-                  )
+                  finance.completedQuotedValueInr
+                )
                 : "—"}
             </p>
 
@@ -296,8 +296,8 @@ function EstimateSummary({
               <p className="mt-2 text-xl font-semibold text-ink">
                 {finance.completedComparisonCount > 0
                   ? money(
-                      finance.completedModeledSavingsInr
-                    )
+                    finance.completedModeledSavingsInr
+                  )
                   : "—"}
               </p>
 
@@ -329,8 +329,8 @@ function EstimateSummary({
             <p className="mt-2 text-3xl font-semibold text-ink">
               {finance.completedCarrierEarningsCount > 0
                 ? money(
-                    finance.completedCarrierEarningsInr
-                  )
+                  finance.completedCarrierEarningsInr
+                )
                 : "—"}
             </p>
 
@@ -442,33 +442,33 @@ export function OperationsAnalyticsPage({
   const inventoryCards =
     role === "shipper"
       ? [
-          {
-            label: "Total Loads",
-            value: data?.inventory.loads?.total ?? 0,
-          },
-          {
-            label: "Active Loads",
-            value: data?.inventory.loads?.active ?? 0,
-          },
-        ]
+        {
+          label: "Total Loads",
+          value: data?.inventory.loads?.total ?? 0,
+        },
+        {
+          label: "Active Loads",
+          value: data?.inventory.loads?.active ?? 0,
+        },
+      ]
       : [
-          {
-            label: "Total Trucks",
-            value: data?.inventory.trucks?.total ?? 0,
-          },
-          {
-            label: "Active Trucks",
-            value: data?.inventory.trucks?.active ?? 0,
-          },
-          {
-            label: "Total Empty Legs",
-            value: data?.inventory.journeys?.total ?? 0,
-          },
-          {
-            label: "Active Empty Legs",
-            value: data?.inventory.journeys?.active ?? 0,
-          },
-        ];
+        {
+          label: "Total Trucks",
+          value: data?.inventory.trucks?.total ?? 0,
+        },
+        {
+          label: "Active Trucks",
+          value: data?.inventory.trucks?.active ?? 0,
+        },
+        {
+          label: "Total Empty Legs",
+          value: data?.inventory.journeys?.total ?? 0,
+        },
+        {
+          label: "Active Empty Legs",
+          value: data?.inventory.journeys?.active ?? 0,
+        },
+      ];
 
   return (
     <DashboardLayout
@@ -479,27 +479,24 @@ export function OperationsAnalyticsPage({
           ? "Understand your shipments, bookings, modeled freight spending and environmental estimates."
           : "Monitor your trucks, journeys, incoming bookings and modeled carrier earnings."
       }
+      compactHeader
+      headerAction={
+        <Button
+          type="button"
+          variant="outline"
+          disabled={loading}
+          onClick={() =>
+            setRefreshKey((current) => current + 1)
+          }
+        >
+          <RefreshCw size={16} />
+          {loading
+            ? "Refreshing..."
+            : "Refresh Analytics"}
+        </Button>
+      }
     >
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted">
-            {data
-              ? `Last calculated: ${new Date(data.asOf).toLocaleString("en-IN")}`
-              : "Authenticated operational data"}
-          </p>
-
-          <Button
-            variant="outline"
-            disabled={loading}
-            onClick={() =>
-              setRefreshKey((current) => current + 1)
-            }
-          >
-            <RefreshCw size={16} />
-            Refresh Analytics
-          </Button>
-        </div>
-
         {error && (
           <p
             role="alert"

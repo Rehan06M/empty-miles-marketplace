@@ -21,16 +21,8 @@ import type {
 } from "../../types/load";
 
 import type { EquipmentType } from "../../types/carrier";
-
-const locations = [
-  "Mumbai",
-  "Panvel",
-  "Lonavala",
-  "Pune",
-  "Bhiwandi",
-  "Chakan",
-  "Nashik",
-];
+import { IndiaLocationPicker } from "../../components/locations/IndiaLocationPicker";
+import type { SelectedPlace } from "../../types/location";
 
 const equipmentOptions: EquipmentType[] = [
   "OPEN_BODY",
@@ -62,8 +54,8 @@ type FormValues = {
 };
 
 const initialForm: FormValues = {
-  pickupName: "Mumbai",
-  deliveryName: "Pune",
+  pickupName: "",
+  deliveryName: "",
   cargoDescription: "",
   cargoType: "",
   weightKg: "",
@@ -116,6 +108,11 @@ function displayDate(iso: string | null): string {
 export function ShipperLoadsPage() {
   const [loads, setLoads] = useState<ShipmentLoad[]>([]);
   const [form, setForm] = useState<FormValues>(initialForm);
+  const [pickupPlace, setPickupPlace] =
+    useState<SelectedPlace | null>(null);
+
+  const [deliveryPlace, setDeliveryPlace] =
+    useState<SelectedPlace | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(
     null
@@ -162,10 +159,52 @@ export function ShipperLoadsPage() {
 
   function resetForm() {
     setForm(initialForm);
+    setPickupPlace(null);
+    setDeliveryPlace(null);
     setEditingId(null);
   }
 
   function beginEdit(load: ShipmentLoad) {
+    type LoadWithCoordinates = ShipmentLoad & {
+      pickupLat?: string | number | null;
+      pickupLng?: string | number | null;
+      deliveryLat?: string | number | null;
+      deliveryLng?: string | number | null;
+    };
+
+    const saved = load as LoadWithCoordinates;
+
+    const pickupLat = Number(saved.pickupLat);
+    const pickupLng = Number(saved.pickupLng);
+    const deliveryLat = Number(saved.deliveryLat);
+    const deliveryLng = Number(saved.deliveryLng);
+
+    setPickupPlace(
+      saved.pickupLat != null &&
+        saved.pickupLng != null &&
+        Number.isFinite(pickupLat) &&
+        Number.isFinite(pickupLng)
+        ? {
+          label: load.pickupName,
+          lat: pickupLat,
+          lng: pickupLng,
+        }
+        : null
+    );
+
+    setDeliveryPlace(
+      saved.deliveryLat != null &&
+        saved.deliveryLng != null &&
+        Number.isFinite(deliveryLat) &&
+        Number.isFinite(deliveryLng)
+        ? {
+          label: load.deliveryName,
+          lat: deliveryLat,
+          lng: deliveryLng,
+        }
+        : null
+    );
+
     setEditingId(load.id);
     setForm({
       pickupName: load.pickupName,
@@ -196,13 +235,32 @@ export function ShipperLoadsPage() {
     });
   }
 
-  function buildPayload(): CreateLoadInput {
+  function buildPayload(): CreateLoadInput & {
+    pickupLat: number;
+    pickupLng: number;
+    deliveryLat: number;
+    deliveryLng: number;
+  } {
     const weight = Number(form.weightKg);
 
     const volume =
       form.volumeM3.trim() === ""
         ? null
         : Number(form.volumeM3);
+    if (!pickupPlace || !deliveryPlace) {
+      throw new Error(
+        "Select both pickup and delivery locations from search or the map."
+      );
+    }
+
+    if (
+      Math.abs(pickupPlace.lat - deliveryPlace.lat) < 0.00001 &&
+      Math.abs(pickupPlace.lng - deliveryPlace.lng) < 0.00001
+    ) {
+      throw new Error(
+        "Pickup and delivery must be different map locations."
+      );
+    }
 
     if (
       form.pickupName.trim().toLowerCase() ===
@@ -259,7 +317,7 @@ export function ShipperLoadsPage() {
     if (
       deliveryStart &&
       new Date(deliveryStart) <
-        new Date(pickupStart)
+      new Date(pickupStart)
     ) {
       throw new Error(
         "Delivery cannot begin before pickup."
@@ -270,7 +328,7 @@ export function ShipperLoadsPage() {
       deliveryStart &&
       deliveryEnd &&
       new Date(deliveryEnd) <=
-        new Date(deliveryStart)
+      new Date(deliveryStart)
     ) {
       throw new Error(
         "Delivery window end must be after its start."
@@ -280,7 +338,7 @@ export function ShipperLoadsPage() {
     if (
       deliveryEnd &&
       new Date(deliveryEnd) <=
-        new Date(pickupStart)
+      new Date(pickupStart)
     ) {
       throw new Error(
         "Delivery must end after pickup begins."
@@ -288,8 +346,14 @@ export function ShipperLoadsPage() {
     }
 
     return {
-      pickupName: form.pickupName.trim(),
-      deliveryName: form.deliveryName.trim(),
+      pickupName: pickupPlace.label,
+      pickupLat: pickupPlace.lat,
+      pickupLng: pickupPlace.lng,
+
+      deliveryName: deliveryPlace.label,
+      deliveryLat: deliveryPlace.lat,
+      deliveryLng: deliveryPlace.lng,
+
       cargoDescription: form.cargoDescription.trim(),
       cargoType: form.cargoType.trim(),
       weightKg: weight,
@@ -410,50 +474,25 @@ export function ShipperLoadsPage() {
             onSubmit={(event) => void submit(event)}
             className="space-y-5"
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label>
-                <span className={labelStyle}>
-                  Pickup Location
-                </span>
-                <select
-                  className={inputStyle}
-                  value={form.pickupName}
-                  onChange={(event) =>
-                    change(
-                      "pickupName",
-                      event.target.value
-                    )
-                  }
-                >
-                  {locations.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-              </label>
 
-              <label>
-                <span className={labelStyle}>
-                  Delivery Location
-                </span>
-                <select
-                  className={inputStyle}
-                  value={form.deliveryName}
-                  onChange={(event) =>
-                    change(
-                      "deliveryName",
-                      event.target.value
-                    )
-                  }
-                >
-                  {locations.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <IndiaLocationPicker
+                label="Pickup Location"
+                value={pickupPlace}
+                onChange={(place) => {
+                  setPickupPlace(place);
+                  change("pickupName", place?.label ?? "");
+                }}
+              />
+
+              <IndiaLocationPicker
+                label="Delivery Location"
+                value={deliveryPlace}
+                onChange={(place) => {
+                  setDeliveryPlace(place);
+                  change("deliveryName", place?.label ?? "");
+                }}
+              />
             </div>
 
             <label className="block">
@@ -537,7 +576,7 @@ export function ShipperLoadsPage() {
                   change(
                     "requiredEquipment",
                     event.target.value as
-                      EquipmentType | ""
+                    EquipmentType | ""
                   )
                 }
               >
@@ -644,7 +683,7 @@ export function ShipperLoadsPage() {
                   change(
                     "status",
                     event.target.value as
-                      "DRAFT" | "ACTIVE"
+                    "DRAFT" | "ACTIVE"
                   )
                 }
               >
@@ -793,32 +832,32 @@ export function ShipperLoadsPage() {
 
                   {(load.status === "DRAFT" ||
                     load.status === "ACTIVE") && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={saving}
-                        onClick={() =>
-                          beginEdit(load)
-                        }
-                      >
-                        <Pencil size={14} />
-                        Edit
-                      </Button>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={saving}
+                          onClick={() =>
+                            beginEdit(load)
+                          }
+                        >
+                          <Pencil size={14} />
+                          Edit
+                        </Button>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={saving}
-                        onClick={() =>
-                          void cancel(load)
-                        }
-                      >
-                        <XCircle size={14} />
-                        Cancel Load
-                      </Button>
-                    </div>
-                  )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={saving}
+                          onClick={() =>
+                            void cancel(load)
+                          }
+                        >
+                          <XCircle size={14} />
+                          Cancel Load
+                        </Button>
+                      </div>
+                    )}
                 </div>
               ))}
             </div>

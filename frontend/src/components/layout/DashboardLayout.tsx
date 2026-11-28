@@ -42,6 +42,8 @@ interface DashboardLayoutProps {
   title: string;
   description: string;
   children: ReactNode;
+  headerAction?: ReactNode;
+  compactHeader?: boolean;
 }
 
 
@@ -179,6 +181,8 @@ export function DashboardLayout({
   title,
   description,
   children,
+  headerAction,
+  compactHeader = false,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const config = roleConfig[role];
@@ -386,18 +390,33 @@ export function DashboardLayout({
         </header>
 
         <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-          <div className="mb-9">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-              {config.label} / Overview
-            </p>
 
-            <h1 className="font-display text-4xl uppercase leading-tight text-ink sm:text-5xl">
-              {title}
-            </h1>
+          <div
+            className={
+              compactHeader ? "mb-5" : "mb-9"
+            }
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <div className="min-w-0 flex-1">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+                  {config.label} / Overview
+                </p>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              {description}
-            </p>
+                <h1 className="font-display text-4xl uppercase leading-tight text-ink sm:text-5xl">
+                  {title}
+                </h1>
+
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+                  {description}
+                </p>
+              </div>
+
+              {headerAction && (
+                <div className="flex shrink-0 items-center sm:justify-end">
+                  {headerAction}
+                </div>
+              )}
+            </div>
           </div>
 
           {children}
