@@ -1,6 +1,8 @@
 
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 coverage/
 .env
 .env.*
@@ -10,3 +12,4 @@ coverage/
 .vscode/
 backend/src/generated/
 /docs
+*.tsbuildinfo
