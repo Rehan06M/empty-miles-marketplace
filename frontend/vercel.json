@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://empty-miles-backend.onrender.com"
+      "destination": "https://empty-miles-backend.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
