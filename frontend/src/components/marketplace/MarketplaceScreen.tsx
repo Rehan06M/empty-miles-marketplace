@@ -50,6 +50,8 @@ import type {
   CreateTruckInput,
   CreateEmptyLegInput,
 } from "../../types/carrier";
+import { IndiaLocationPicker } from "../locations/IndiaLocationPicker";
+import type { SelectedPlace } from "../../types/location";
 
 export type MarketplaceScreenType =
   | "loads"
@@ -837,8 +839,11 @@ function RealEmptyLegForm() {
 
   const [editing, setEditing] = useState<string | null>(null);
   const [truckId, setTruckId] = useState("");
-  const [origin, setOrigin] = useState("Mumbai");
-  const [destination, setDestination] = useState("Pune");
+  const [originPlace, setOriginPlace] =
+    useState<SelectedPlace | null>(null);
+  const [destinationPlace, setDestinationPlace] =
+    useState<SelectedPlace | null>(null);
+
   const [departure, setDeparture] = useState("");
   const [arrival, setArrival] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -888,8 +893,10 @@ function RealEmptyLegForm() {
   function reset() {
     setEditing(null);
     setTruckId("");
-    setOrigin("Mumbai");
-    setDestination("Pune");
+
+    setOriginPlace(null);
+    setDestinationPlace(null);
+
     setDeparture("");
     setArrival("");
     setCapacity("");
@@ -900,10 +907,58 @@ function RealEmptyLegForm() {
   }
 
   function edit(leg: EmptyLeg) {
+    type LegWithCoordinates = EmptyLeg & {
+      originLat?: string | number | null;
+      originLng?: string | number | null;
+      destinationLat?: string | number | null;
+      destinationLng?: string | number | null;
+    };
+
+    const saved = leg as LegWithCoordinates;
+
+    function restorePlace(
+      label: string,
+      latitude: string | number | null | undefined,
+      longitude: string | number | null | undefined
+    ): SelectedPlace | null {
+      if (latitude == null || longitude == null) {
+        return null;
+      }
+
+      const lat = Number(latitude);
+      const lng = Number(longitude);
+
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        Math.abs(lat) > 90 ||
+        Math.abs(lng) > 180
+      ) {
+        return null;
+      }
+
+      return { label, lat, lng };
+    }
+
+    setOriginPlace(
+      restorePlace(
+        leg.originName,
+        saved.originLat,
+        saved.originLng
+      )
+    );
+
+    setDestinationPlace(
+      restorePlace(
+        leg.destinationName,
+        saved.destinationLat,
+        saved.destinationLng
+      )
+    );
+
     setEditing(leg.id);
     setTruckId(leg.truckId);
-    setOrigin(leg.originName);
-    setDestination(leg.destinationName);
+
     setDeparture(dateForInput(leg.departureAt));
     setArrival(
       leg.arrivalAt ? dateForInput(leg.arrivalAt) : ""
@@ -925,6 +980,20 @@ function RealEmptyLegForm() {
     setNotice("");
 
     try {
+      if (!originPlace || !destinationPlace) {
+        throw new Error(
+          "Select both journey origin and destination using the India location search or map."
+        );
+      }
+
+      if (
+        Math.abs(originPlace.lat - destinationPlace.lat) < 0.00001 &&
+        Math.abs(originPlace.lng - destinationPlace.lng) < 0.00001
+      ) {
+        throw new Error(
+          "Origin and destination must be different map locations."
+        );
+      }
       const weight = Number(capacity);
       const volumeValue =
         volume.trim() === "" ? null : Number(volume);
@@ -932,7 +1001,6 @@ function RealEmptyLegForm() {
 
       if (
         !truckId ||
-        origin === destination ||
         !Number.isFinite(weight) ||
         weight <= 0 ||
         !Number.isFinite(detourValue) ||
@@ -977,10 +1045,22 @@ function RealEmptyLegForm() {
         );
       }
 
-      const payload: CreateEmptyLegInput = {
+
+      const payload: CreateEmptyLegInput & {
+        originLat: number;
+        originLng: number;
+        destinationLat: number;
+        destinationLng: number;
+      } = {
         truckId,
-        originName: origin,
-        destinationName: destination,
+
+        originName: originPlace.label,
+        originLat: originPlace.lat,
+        originLng: originPlace.lng,
+
+        destinationName: destinationPlace.label,
+        destinationLat: destinationPlace.lat,
+        destinationLng: destinationPlace.lng,
         departureAt: toIso(departure),
         arrivalAt: arrival ? toIso(arrival) : null,
         availableWeightKg: weight,
@@ -996,7 +1076,7 @@ function RealEmptyLegForm() {
       if (
         payload.arrivalAt &&
         new Date(payload.arrivalAt) <=
-          new Date(payload.departureAt)
+        new Date(payload.departureAt)
       ) {
         throw new Error(
           "Arrival must be after departure."
@@ -1136,37 +1216,17 @@ function RealEmptyLegForm() {
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label>
-                <span className={labelStyle}>Origin</span>
-                <select
-                  className={inputStyle}
-                  value={origin}
-                  onChange={(event) =>
-                    setOrigin(event.target.value)
-                  }
-                >
-                  {locations.map((city) => (
-                    <option key={city}>{city}</option>
-                  ))}
-                </select>
-              </label>
+              <IndiaLocationPicker
+                label="Journey Origin"
+                value={originPlace}
+                onChange={setOriginPlace}
+              />
 
-              <label>
-                <span className={labelStyle}>
-                  Destination
-                </span>
-                <select
-                  className={inputStyle}
-                  value={destination}
-                  onChange={(event) =>
-                    setDestination(event.target.value)
-                  }
-                >
-                  {locations.map((city) => (
-                    <option key={city}>{city}</option>
-                  ))}
-                </select>
-              </label>
+              <IndiaLocationPicker
+                label="Journey Destination"
+                value={destinationPlace}
+                onChange={setDestinationPlace}
+              />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1283,8 +1343,8 @@ function RealEmptyLegForm() {
                 onChange={(event) =>
                   setStatus(
                     event.target.value as
-                      | "DRAFT"
-                      | "ACTIVE"
+                    | "DRAFT"
+                    | "ACTIVE"
                   )
                 }
               >
@@ -1402,26 +1462,26 @@ function RealEmptyLegForm() {
 
                 {(leg.status === "ACTIVE" ||
                   leg.status === "DRAFT") && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={saving}
-                      onClick={() => edit(leg)}
-                    >
-                      Edit
-                    </Button>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={saving}
+                        onClick={() => edit(leg)}
+                      >
+                        Edit
+                      </Button>
 
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={saving}
-                      onClick={() => void close(leg)}
-                    >
-                      Close
-                    </Button>
-                  </div>
-                )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={saving}
+                        onClick={() => void close(leg)}
+                      >
+                        Close
+                      </Button>
+                    </div>
+                  )}
               </div>
             ))}
           </div>

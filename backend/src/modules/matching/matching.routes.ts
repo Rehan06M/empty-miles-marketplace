@@ -461,6 +461,13 @@ router.get("/loads/:loadId", async (req, res, next) => {
         let routeFailures = 0;
         let routeChecks = 0;
         let missingCoordinates = 0;
+        const rejectionReasons = {
+            wrongRouteDirection: 0,
+            detourExceeded: 0,
+            pickupWindowMissed: 0,
+            deliveryWindowMissed: 0,
+            journeyArrivalMissed: 0,
+        };
 
         for (const leg of candidates) {
             const origin = resolvePoint(
@@ -521,6 +528,7 @@ router.get("/loads/:loadId", async (req, res, next) => {
             );
 
             if (deliveryProgress <= pickupProgress) {
+                rejectionReasons.wrongRouteDirection++;
                 continue;
             }
 
@@ -533,6 +541,7 @@ router.get("/loads/:loadId", async (req, res, next) => {
             const maxDetour = leg.maxDetourKm.toNumber();
 
             if (extraKm > maxDetour + 0.000001) {
+                rejectionReasons.detourExceeded++;
                 continue;
             }
 
@@ -554,6 +563,7 @@ router.get("/loads/:loadId", async (req, res, next) => {
                 pickupMs >
                 load.pickupWindowEnd.getTime()
             ) {
+                rejectionReasons.pickupWindowMissed++;
                 continue;
             }
 
@@ -572,6 +582,7 @@ router.get("/loads/:loadId", async (req, res, next) => {
                 deliveryMs >
                 load.deliveryWindowEnd.getTime()
             ) {
+                rejectionReasons.deliveryWindowMissed++;
                 continue;
             }
 
@@ -584,6 +595,7 @@ router.get("/loads/:loadId", async (req, res, next) => {
                 finalArrivalMs >
                 leg.arrivalAt.getTime()
             ) {
+                rejectionReasons.journeyArrivalMissed++;
                 continue;
             }
 
@@ -788,6 +800,7 @@ router.get("/loads/:loadId", async (req, res, next) => {
 
                 checks: {
                     retrievedJourneys: legs.length,
+                    rejectionReasons,
 
                     prefilteredCandidates:
                         cheapCandidates.length,
