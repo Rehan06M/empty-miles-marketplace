@@ -250,9 +250,7 @@ export function rankPricedMatches(
                 )
             ),
 
-            `Price advantage: ${pricePoints.toFixed(2)} of 20 points, based on the modeled marketplace price compared with the illustrative dedicated-trip baseline.`,
-
-            "The total score includes all four components, but pricing assumptions are illustrative.",
+            `Price advantage: ${pricePoints.toFixed(2)} of 20 points, based on the modeled marketplace price compared with the illustrative dedicated-trip baseline.`
           ],
         },
       };

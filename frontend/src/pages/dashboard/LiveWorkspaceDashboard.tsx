@@ -301,12 +301,6 @@ export function LiveWorkspaceDashboard({
                   <MapPinned size={17} />
                   Set locations →
                 </Link>
-
-                <p className="mt-4 text-xs leading-5 text-muted">
-                  Quoted amounts and CO₂ figures are
-                  model estimates, not verified payments
-                  or measured emissions.
-                </p>
               </DashboardPanel>
             </div>
 

@@ -141,13 +141,6 @@ function ScoreBreakdown({
                     </p>
                 ))}
             </div>
-
-            <p className="mt-4 text-xs leading-5 text-muted">
-                All four scoring components are calculated.
-                The price component uses illustrative model
-                assumptions, not verified market quotations.
-                Ranking is limited to evaluated candidates.
-            </p>
         </div>
     );
 }
@@ -517,11 +510,6 @@ function EmissionsBreakdown({
                 </div>
             </details>
 
-            <p className="mt-4 text-xs leading-5 text-muted">
-                Estimated tailpipe CO₂ only. This is not a
-                verified environmental saving, full lifecycle
-                footprint, or carbon credit.
-            </p>
         </div>
     );
 }
@@ -696,21 +684,7 @@ function MatchCard({
                         : "Request Booking"}
                 </Button>
 
-                <p className="mt-3 text-xs leading-5 text-muted">
-                    Submitting creates a pending booking and
-                    temporarily reserves the requested truck capacity.
-                    The carrier must approve the request.
-                    No payment will be collected.
-                </p>
             </div>
-
-            <p className="mt-4 text-xs text-muted">
-                This candidate passed the implemented hard eligibility
-                filters. Its price and 100-point score are calculated
-                from illustrative MVP assumptions, not a binding
-                quotation. No booking, payment or capacity reservation
-                has been created.
-            </p>
         </div>
     );
 }
