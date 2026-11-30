@@ -555,8 +555,7 @@ export function OperationsAnalyticsPage({
             />
 
             <DashboardPanel
-              title="Data Sources and Limitations"
-              subtitle="How to interpret these operational metrics"
+              title="About these metrics"
             >
               <ul className="list-disc space-y-2 pl-5 text-xs leading-6 text-muted">
                 {data.notes.map((note) => (
@@ -567,9 +566,12 @@ export function OperationsAnalyticsPage({
           </>
         ) : (
           <div className="rounded-xl border border-line bg-white p-6">
-            <p className="text-sm text-muted">
-              Analytics are currently unavailable.
-              Check the backend connection and retry.
+            <p className="text-sm leading-6 text-muted">
+              Dashboard figures are based on your account's
+              shipment, journey and booking records.
+              Financial figures are estimates, not processed
+              payments. CO₂ savings are modeled estimates,
+              not measured reductions.
             </p>
           </div>
         )}
