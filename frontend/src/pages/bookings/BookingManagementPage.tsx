@@ -240,11 +240,6 @@ function BookingActivity({
         Booking Activity History
       </h3>
 
-      <p className="mt-1 text-xs leading-5 text-muted">
-        Timestamped status changes recorded by the
-        backend.
-      </p>
-
       {events.length === 0 ? (
         <div className="mt-4 rounded-lg bg-canvas p-3">
           <p className="text-xs leading-5 text-muted">
@@ -489,7 +484,6 @@ export function BookingManagementPage({
               ? "My Booking Requests"
               : "Carrier Booking Inbox"
           }
-          subtitle="Real booking records saved in PostgreSQL"
         >
           {loading ? (
             <p className="text-sm text-muted">
@@ -638,13 +632,6 @@ export function BookingManagementPage({
                       {dateText(booking.expiresAt)}
                     </p>
                   )}
-
-                  <p className="mt-3 text-xs leading-5 text-muted">
-                    The price and CO₂ figures are
-                    illustrative snapshots, not an
-                    invoice, payment confirmation or
-                    measured emissions.
-                  </p>
 
                   <BookingProgress booking={booking} />
 

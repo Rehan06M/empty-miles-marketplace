@@ -142,7 +142,6 @@ export function NotificationCenterPage({
 
         <DashboardPanel
           title="Notification Inbox"
-          subtitle="Only booking activity relevant to your authenticated account"
         >
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted">

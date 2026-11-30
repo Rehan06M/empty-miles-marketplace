@@ -751,7 +751,6 @@ function RealTrucksList() {
 
       <DashboardPanel
         title="My Trucks"
-        subtitle="Your PostgreSQL-backed fleet"
       >
         {loading ? (
           <p className="text-sm text-muted">
@@ -1724,7 +1723,7 @@ const screenConfig: Record<
   trucks: {
     role: "carrier",
     title: "MANAGE YOUR FLEET.",
-    description: "View your example truck inventory.",
+    description: "View your truck inventory.",
     icon: Truck,
   },
   "empty-legs": {

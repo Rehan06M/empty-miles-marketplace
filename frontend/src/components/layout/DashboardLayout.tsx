@@ -239,7 +239,7 @@ export function DashboardLayout({
                 <div
                   key={item.label}
                   aria-disabled="true"
-                  title="Available in a future step"
+                  title="Sign in to access this feature"
                   className="flex cursor-not-allowed items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/35"
                 >
                   <Icon size={19} strokeWidth={1.8} />

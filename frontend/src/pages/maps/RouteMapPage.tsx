@@ -334,12 +334,6 @@ export function RouteMapPage({
 
               <JourneyMap journey={selected} />
 
-              <p className="text-xs leading-5 text-[#6B6B6B]">
-                This is a geographic endpoint preview,
-                not a verified driving route or match.
-                Road geometry and detour analysis
-                will be implemented in Step 16.
-              </p>
             </div>
           </div>
         ) : null}

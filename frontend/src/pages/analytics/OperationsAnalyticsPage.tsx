@@ -8,7 +8,6 @@ import { Link } from "react-router-dom";
 
 import {
   Activity,
-  BarChart3,
   RefreshCw,
   IndianRupee,
   Leaf,
@@ -233,11 +232,7 @@ function BookingActivityChart({
         })}
       </div>
 
-      <p className="mt-4 text-xs leading-5 text-muted">
-        The chart counts booking requests created,
-        including requests later rejected, cancelled
-        or expired. It is not a revenue chart.
-      </p>
+
     </DashboardPanel>
   );
 }
@@ -301,11 +296,6 @@ function EstimateSummary({
                   : "—"}
               </p>
 
-              <p className="mt-2 text-xs leading-5 text-muted">
-                Positive means estimated savings;
-                negative means estimated additional
-                cost versus the modeled baseline.
-              </p>
             </div>
 
             <p className="mt-4 text-xs text-muted">
@@ -384,12 +374,6 @@ function EstimateSummary({
           {" completed bookings."}
         </p>
 
-        <p className="mt-3 text-xs leading-5 text-muted">
-          These values were estimated when the
-          bookings were created. No actual vehicle
-          fuel use or delivery emissions were
-          measured.
-        </p>
       </DashboardPanel>
     </div>
   );
@@ -563,13 +547,6 @@ export function OperationsAnalyticsPage({
             </div>
 
             <BookingPipeline data={data} />
-
-            <div className="flex items-center gap-2 text-xs text-muted">
-              <BarChart3 size={16} />
-              Request activity and snapshots below
-              come from your saved booking records.
-            </div>
-
             <BookingActivityChart data={data} />
 
             <EstimateSummary

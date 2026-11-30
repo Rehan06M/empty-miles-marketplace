@@ -468,7 +468,7 @@ export function ShipperLoadsPage() {
               ? "Edit Shipment"
               : "Post a Shipment"
           }
-          subtitle="Enter real freight requirements"
+          subtitle="Enter freight requirements"
         >
           <form
             onSubmit={(event) => void submit(event)}
@@ -742,7 +742,6 @@ export function ShipperLoadsPage() {
 
         <DashboardPanel
           title="My Loads"
-          subtitle="Shipments saved in PostgreSQL"
         >
           {loading ? (
             <p className="text-sm text-muted">
