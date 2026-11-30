@@ -380,20 +380,7 @@ export function RegisterPage() {
           required
         />
 
-        <label className="flex items-start gap-3 text-sm text-muted">
-          <input
-            type="checkbox"
-            checked={acceptedTerms}
-            onChange={(event) =>
-              setAcceptedTerms(event.target.checked)
-            }
-            className="mt-1 accent-[#2f63ff]"
-          />
-          <span>
-            I understand this is a frontend demonstration.
-            No account will be created at this stage.
-          </span>
-        </label>
+        
 
         {errors.terms && (
           <p role="alert" className="text-xs text-red-600">
